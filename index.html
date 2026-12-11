@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:,">
+<title>女装拍照助手真相机版</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b0b0f;--panel:#17171e;--panel2:#20202a;--line:#2e2e3a;--text:#fff;--mut:#a7a7b5;--rose:#ff4d6d;--rose2:#ff8fa3;--gold:#f5c86b;--green:#3ddc84;--blue:#5ac8fa}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:40px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:8px 12px;cursor:pointer}
+button:active{transform:scale(.97)}
+button.on{background:var(--rose);border-color:var(--rose);color:#fff;font-weight:700}
+button.primary{background:var(--rose);border-color:var(--rose);color:#fff;font-weight:800}
+button.ghost{background:rgba(20,20,28,.65);backdrop-filter:blur(8px)}
+input,select,textarea{background:#101017;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:42px;width:100%}
+small,.mut{color:var(--mut)} .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:5px 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{white-space:nowrap;border-radius:999px;flex:0 0 auto}
+/* launch */
+#launch{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 90% at 80% 0%,#5b1f35 0%,#17101d 55%,#0b0b0f 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overflow:auto}
+#launch h1{font-size:34px;line-height:1.15;margin:0 0 10px}
+#launch .sub{color:#e8d7de;line-height:1.6;margin:0 0 18px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.feat div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;font-size:14px;line-height:1.45}
+.feat b{display:block;margin-bottom:3px}
+#openCam{width:100%;min-height:64px;font-size:20px;border-radius:18px}
+#sampleBtn{width:100%;min-height:52px;margin-top:10px;border-radius:16px;background:rgba(255,255,255,.1)}
+#launchErr{display:none;background:#3a1420;border:1px solid #7a2b42;border-radius:14px;padding:14px;line-height:1.65;margin-bottom:14px;font-size:15px}
+#launchErr.show{display:block}
+#launchErr b{color:#ffb3c1}
+#launchErr .diag{background:rgba(0,0,0,.35);border-radius:10px;padding:10px;margin-top:10px;font-size:12.5px;line-height:1.7;word-break:break-all;font-family:ui-monospace,Menlo,monospace}
+#launchErr .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#launchErr .acts button{flex:1;min-height:48px}
+#permStatus,#envNote{font-size:13.5px;line-height:1.6;color:#e8d7de;margin:0 0 10px}
+#envNote{display:none;background:#2a2113;border:1px solid #6b551f;border-radius:12px;padding:10px 12px}
+#envNote.show{display:block}
+#camStatus{display:none;align-items:center;gap:10px;background:rgba(255,255,255,.09);border-radius:12px;padding:12px;margin-bottom:12px;line-height:1.55;font-size:14.5px}
+#camStatus.show{display:flex}
+.spin{width:22px;height:22px;flex:0 0 auto;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+button:disabled{opacity:.65}
+details{margin-top:14px;background:rgba(255,255,255,.06);border-radius:14px;padding:6px 14px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+details p,details li{color:#d8d8e2;line-height:1.65;font-size:14px}
+/* app */
+#app{display:none;height:100dvh;flex-direction:column;overflow:hidden}
+#app.show{display:flex}
+.topbar{padding:calc(8px + env(safe-area-inset-top,0px)) 12px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.topbar b{font-size:17px}.badge{font-size:12px;background:#2a1420;color:var(--rose2);border:1px solid #5b2438;padding:4px 9px;border-radius:999px}
+.view{display:none;flex:1;flex-direction:column;min-height:0}
+.view.active{display:flex}
+#vfWrap{position:relative;margin:4px 10px 0;border-radius:20px;overflow:hidden;background:#000;flex:1;min-height:0}
+#cam,#sampleBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#sampleBg{display:none;background:linear-gradient(165deg,#f7c8d3 0%,#e58aa5 34%,#8e5a78 68%,#3c2b47 100%);align-items:flex-end;justify-content:center}
+#sampleBg.show{display:flex}
+#sampleBg svg{height:88%;opacity:.9}
+#refOverlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;pointer-events:none}
+#poseSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#gridOv{position:absolute;inset:0;pointer-events:none;display:none;background:linear-gradient(to right,transparent calc(33.33% - .5px),rgba(255,255,255,.45) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.45) 66.66%,transparent calc(66.66% + .5px)),linear-gradient(to bottom,transparent calc(33.33% - .5px),rgba(255,255,255,.45) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.45) 66.66%,transparent calc(66.66% + .5px))}
+#safeOv{position:absolute;inset:0;pointer-events:none;display:none}
+#safeOv .comments{position:absolute;left:0;right:22%;bottom:0;height:26%;background:rgba(0,0,0,.38);border-top:1px dashed rgba(255,255,255,.7);padding:8px;font-size:12px;color:#fff}
+#safeOv .rail{position:absolute;right:0;top:34%;width:17%;height:44%;background:rgba(0,0,0,.32);border-left:1px dashed rgba(255,255,255,.7);padding:8px 4px;font-size:12px;text-align:center}
+#safeOv .card{position:absolute;left:8px;bottom:28%;width:46%;background:rgba(255,255,255,.88);color:#222;border-radius:10px;padding:8px;font-size:12px}
+#fillLight{position:absolute;inset:0;pointer-events:none;display:none;box-shadow:inset 0 0 0 26px rgba(255,255,255,.95),inset 0 0 90px rgba(255,255,255,.8)}
+#level{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(0,0,0,.55);padding:6px 12px;border-radius:999px;font-size:13px;display:none;white-space:nowrap}
+#recBadge{position:absolute;top:14px;left:12px;background:rgba(200,0,40,.9);padding:6px 11px;border-radius:999px;font-weight:800;display:none}
+#countNum{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:110px;font-weight:900;text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
+#vfTag{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:999px;font-size:12px}
+#tipBar{margin:6px 10px 0;background:#1d1626;border:1px solid #3a2a4d;border-radius:14px;padding:8px 12px;line-height:1.4;font-size:14px}
+#tipBar b{color:var(--gold)}
+.controls{padding:8px 10px 4px}
+.ctlRow{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.ctlRow::-webkit-scrollbar{display:none}
+.ctlRow button{white-space:nowrap;flex:0 0 auto;border-radius:999px;font-size:14px}
+.shutterRow{display:flex;align-items:center;justify-content:space-between;padding:0 18px 6px}
+#thumbBtn{width:54px;height:54px;border-radius:14px;padding:0;overflow:hidden;background:#222}
+#thumbBtn img{width:100%;height:100%;object-fit:cover;display:block}
+#shutter{width:66px;height:66px;border-radius:50%;border:5px solid #fff;background:var(--rose);font-size:15px;font-weight:900;color:#fff}
+#shutter.rec{background:#e00;border-radius:24px}
+.sideBtn{width:54px;height:54px;border-radius:50%;font-size:13px;padding:2px}
+.zoomRow{display:flex;align-items:center;gap:10px;padding:0 14px 6px}
+.zoomRow input{flex:1;padding:0;accent-color:var(--rose)}
+.bottomNav{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(11,11,15,.94);border-top:1px solid var(--line);z-index:20}
+.bottomNav button{border-radius:14px;font-size:15px;min-height:48px}
+.scroll{overflow-y:auto;padding:10px 12px 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:17px}.card p{line-height:1.65;color:#dddde8}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+label.f{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}label.f input,label.f select{margin-top:4px}
+.checkItem{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#12121a;width:100%;text-align:left}
+.checkItem .box{width:26px;height:26px;border-radius:8px;border:2px solid var(--mut);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-weight:900}
+.checkItem.done{border-color:#245c3d}.checkItem.done .box{background:var(--green);border-color:var(--green);color:#062b18}
+.progress{height:10px;background:#262632;border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+.albumGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.alb{position:relative;border-radius:14px;overflow:hidden;background:#222;aspect-ratio:3/4;border:2px solid transparent;padding:0;min-height:0}
+.alb img,.alb video{width:100%;height:100%;object-fit:cover;display:block}
+.alb.sel{border-color:var(--rose)}
+.alb .tag{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);font-size:11px;padding:3px 7px;border-radius:999px}
+.alb .selMark{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--rose);display:none;align-items:center;justify-content:center;font-weight:900}
+.alb.sel .selMark{display:flex}
+.shot{display:flex;gap:10px;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;background:#12121a}
+.shot img{width:64px;height:96px;object-fit:cover;border-radius:10px;flex:0 0 auto;background:#333}
+.shot .grow{flex:1;min-width:0}.shot select{margin-top:6px;padding:7px;min-height:38px}
+.tlItem{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px;background:#12121a}
+.tlItem .head{display:flex;gap:10px;align-items:center}
+.tlItem img,.tlItem video{width:52px;height:74px;object-fit:cover;border-radius:9px;background:#333}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.92);display:none;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.modal.show{display:flex}
+.modal .media{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.modal img,.modal video{max-width:100%;max-height:100%;border-radius:14px}
+.modal .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding-top:12px}
+#toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:#fff;color:#111;padding:11px 16px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:92vw;text-align:center;font-size:14px}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(min-width:760px){#app{max-width:560px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}#launch{max-width:560px;margin:0 auto}}
+</style>
+</head>
+<body>
+
+<!-- 启动页 -->
+<section id="launch">
+  <div>
+    <p style="color:var(--rose2);font-weight:800;margin:0 0 8px">女装直播 · 街拍 · 风景 · 人物</p>
+    <h1>打开摄像头，<br>照着轮廓拍就行</h1>
+    <p class="sub">给女模特拍照的真相机：姿势轮廓叠在取景框上，实时提醒光线和抖动，拍完能剪辑、能照着别人的视频还原。照片视频只在本机处理，不上传。</p>
+    <div class="feat">
+      <div><b>姿势引导</b>四种场景、十几种姿势轮廓</div>
+      <div><b>参考还原</b>上传别人的视频，拆成逐镜清单</div>
+      <div><b>直播安全区</b>评论区和商品卡遮挡提前看</div>
+      <div><b>一键剪辑</b>花字、价格贴纸、导出成片</div>
+    </div>
+    <p id="permStatus">相机权限状态：检测中…</p>
+    <div id="envNote"></div>
+    <div id="camStatus"><span class="spin"></span><span id="camStatusText">正在打开摄像头…</span></div>
+    <div id="launchErr"></div>
+    <button id="openCam" class="primary">打开摄像头</button>
+    <button id="sampleBtn">先用示例模式看看（不开摄像头）</button>
+    <details>
+      <summary>在 iPhone 上怎么用 / 添加到主屏幕</summary>
+      <ol>
+        <li>用 Safari 打开这个页面，点「打开摄像头」，弹窗选「允许」。</li>
+        <li>如果没弹窗或被拒绝：iPhone「设置 → Safari → 相机」选「允许」，再回来重试。</li>
+        <li>添加到主屏幕：Safari 底部「分享」→「添加到主屏幕」，以后像 App 一样点开。</li>
+        <li>拍好的照片在「相册」里点开，长按图片保存到相册，或点「分享/保存」。</li>
+      </ol>
+      <p>隐私：摄像头画面、照片、视频、参考视频全部只在你手机浏览器里处理，不上传任何服务器。关掉页面，本次素材就没了，记得先保存。</p>
+    </details>
+  </div>
+</section>
+
+<!-- 主应用 -->
+<main id="app">
+  <div class="topbar"><b id="appTitle">女装拍照助手</b><span class="badge" id="camBadge">示例模式</span></div>
+
+  <!-- 拍摄 -->
+  <section class="view active" id="viewShoot">
+    <div class="chips" id="sceneChips"></div>
+    <div id="vfWrap">
+      <video id="cam" autoplay playsinline webkit-playsinline muted></video>
+      <div id="sampleBg"></div>
+      <img id="refOverlay" alt="">
+      <div id="gridOv"></div>
+      <div id="safeOv">
+        <div class="card">商品卡<br><b id="safePrice">¥199</b> <span id="safeSku">款号 A001</span></div>
+        <div class="rail">♥<br>点赞<br><br>💬<br>评论<br><br>↗<br>分享</div>
+        <div class="comments">评论区遮挡区<br>脸和衣服别放这里</div>
+      </div>
+      <svg id="poseSvg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid meet"></svg>
+      <div id="fillLight"></div>
+      <div id="level">水平仪 --°</div>
+      <div id="recBadge">● 00:00</div>
+      <div id="vfTag">全身试穿</div>
+      <div id="countNum"></div>
+    </div>
+    <div id="tipBar"><b>提示：</b><span id="tipText">让模特站进轮廓里，头顶留一点空，脚别出框。</span></div>
+    <div class="controls">
+      <div class="ctlRow" id="poseChips"></div>
+      <div class="ctlRow" id="toolChips">
+        <button data-tool="flip">前后摄像头</button>
+        <button data-tool="mirror">镜像</button>
+        <button data-tool="torch">补光灯</button>
+        <button data-tool="grid" class="on">九宫格</button>
+        <button data-tool="pose" class="on">姿势轮廓</button>
+        <button data-tool="safe">直播安全区</button>
+        <button data-tool="level">水平仪</button>
+        <button data-tool="voice">语音指挥</button>
+        <button data-tool="mic">录视频带声音</button>
+      </div>
+      <div class="zoomRow">
+        <button data-zoom="1" class="on">1x</button><button data-zoom="2">2x</button><button data-zoom="3">3x</button>
+        <input type="range" id="zoomRange" min="1" max="3" step="0.1" value="1" aria-label="变焦">
+        <span id="zoomVal">1.0x</span>
+      </div>
+      <div class="ctlRow" id="modeChips">
+        <button data-mode="photo" class="on">照片模式</button>
+        <button data-mode="video">视频模式</button>
+        <button data-count="0" class="on">无倒计时</button>
+        <button data-count="3">倒计时3秒</button>
+        <button data-count="5">5秒</button>
+        <button data-count="10">10秒</button>
+        <button id="burstBtn">连拍5张</button>
+        <button id="pauseBtn" style="display:none">暂停录制</button>
+      </div>
+      <div class="shutterRow">
+        <button id="thumbBtn" aria-label="打开相册"><span style="font-size:12px;color:#ccc">相册</span></button>
+        <button id="shutter">拍照</button>
+        <button class="sideBtn" id="checklistBtn">清单<br><span id="checkProg">0/6</span></button>
+      </div>
+      <div id="refBar" style="display:none;padding:0 4px 10px">
+        <div class="row"><b id="refBarText">还原中</b><button id="refDoneBtn" class="primary">这一镜拍好了，下一镜</button><button id="refExitBtn">退出还原</button></div>
+        <div class="zoomRow" style="padding:8px 0 0"><span>参考帧透明度</span><input type="range" id="refOpacity" min="0" max="0.9" step="0.05" value="0.4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 还原 -->
+  <section class="view" id="viewRef"><div class="scroll">
+    <div class="card">
+      <h3>参考视频还原</h3>
+      <p>把别人的视频文件选进来（先存到手机相册/文件里再选）。它会在本机拆出时长、镜头数、每镜时长和参考帧，生成逐镜拍摄清单，你照着拍就能还原同样的结构。</p>
+      <input type="file" id="refFile" accept="video/*">
+      <video id="refVideo" controls playsinline style="width:100%;border-radius:14px;margin-top:10px;display:none;background:#000"></video>
+      <div id="refStatus" style="margin-top:10px"></div>
+      <button id="analyzeBtn" class="primary" style="width:100%;margin-top:10px;display:none">拆解这个视频</button>
+      <p><small>只学结构和风格：素材自己拍、文案自己改写，不要搬运原视频画面和原声。景别判断是按画面占比的粗略估计，可在每镜下面自己改。</small></p>
+    </div>
+    <div class="card" id="refReport" style="display:none"></div>
+    <div id="refShots"></div>
+  </div></section>
+
+  <!-- 剪辑 -->
+  <section class="view" id="viewEdit"><div class="scroll">
+    <div class="card">
+      <h3>剪辑成片</h3>
+      <p>从相册把照片/视频加进时间线，写好卖点花字，一键导出竖屏视频。导出在本机完成，格式取决于浏览器（iPhone Safari 多为 MP4，其他浏览器可能是 WebM，导出后会标注）。</p>
+      <div class="grid3">
+        <label class="f">卖点花字<input id="editTitle" value="显瘦显高 · 上身超好看"></label>
+        <label class="f">价格贴纸<input id="editPrice" value="¥199"></label>
+        <label class="f">转场<select id="editTrans"><option value="fade">淡入淡出</option><option value="cut">硬切</option><option value="slide">滑动</option></select></label>
+      </div>
+      <button id="addAllBtn" style="width:100%">把相册全部素材加进时间线</button>
+    </div>
+    <div id="timeline"></div>
+    <div class="card">
+      <button id="exportBtn" class="primary" style="width:100%;min-height:54px;font-size:17px">一键生成视频</button>
+      <div class="progress" style="margin-top:12px"><i id="exportProg"></i></div>
+      <p id="exportStatus"><small>还没生成。照片每段默认 2.5 秒，视频段按设定时长截取播放。</small></p>
+      <video id="exportPreview" controls playsinline style="width:100%;border-radius:14px;display:none;background:#000"></video>
+      <div class="row" style="margin-top:10px"><button id="exportDl" style="display:none">下载成片</button><button id="exportShare" style="display:none">分享成片</button></div>
+    </div>
+    <div class="card">
+      <h3>直播封面 3:4</h3>
+      <label class="f">封面标题<input id="coverTitle" value="新款连衣裙上身实拍"></label>
+      <label class="f">选一张照片<select id="coverPick"></select></label>
+      <button id="coverBtn" class="primary" style="width:100%">生成并下载封面</button>
+      <img id="coverPreview" alt="封面预览" style="width:100%;border-radius:14px;margin-top:10px;display:none">
+    </div>
+  </div></section>
+
+  <!-- 相册 / 清单 -->
+  <section class="view" id="viewAlbum"><div class="scroll">
+    <div class="card">
+      <h3>款号与拍摄清单</h3>
+      <div class="grid3">
+        <label class="f">款号<input id="sku" value="A001"></label>
+        <label class="f">尺码<input id="size" value="S/M/L"></label>
+        <label class="f">价格<input id="price" value="¥199"></label>
+      </div>
+      <div class="row"><span>清单进度</span><div class="progress" style="flex:1"><i id="listProg"></i></div><b id="listProgText">0/6</b></div>
+      <div id="checklist" style="margin-top:12px"></div>
+      <button id="nextSkuBtn" style="width:100%">换下一款（重置清单）</button>
+      <p><small>拍照/录视频后清单会自动按顺序打勾，也可以点每一项手动打勾。</small></p>
+    </div>
+    <div class="card">
+      <h3>本次相册 <span id="albumCount" class="mut"></span></h3>
+      <div class="row" style="margin-bottom:10px">
+        <button id="selModeBtn">多选</button><button id="selAllBtn">全选</button>
+        <button id="batchDlBtn">批量下载</button><button id="batchDelBtn">删除所选</button>
+        <button id="clearBtn">清空</button>
+      </div>
+      <p><small>iPhone 保存：点开大图后长按保存，或点「分享/保存」。批量下载在 iOS 上会逐个触发，可能需要逐个确认。</small></p>
+      <div class="albumGrid" id="albumGrid"></div>
+      <p id="albumEmpty">还没有素材。回「拍摄」点快门，第一张就会出现在这里。</p>
+    </div>
+    <div class="card">
+      <h3>使用说明</h3>
+      <p>添加到主屏幕：Safari 底部「分享」→「添加到主屏幕」。权限被拒时：设置 → Safari → 相机 → 允许。所有素材只在本机浏览器处理，不上传；关页面前记得保存。</p>
+    </div>
+  </div></section>
+
+  <nav class="bottomNav">
+    <button data-view="viewShoot" class="on">拍摄</button>
+    <button data-view="viewRef">参考还原</button>
+    <button data-view="viewEdit">剪辑</button>
+    <button data-view="viewAlbum">相册·清单</button>
+  </nav>
+</main>
+
+<!-- 大图 -->
+<div class="modal" id="viewer">
+  <div class="media" id="viewerMedia"></div>
+  <p style="text-align:center;margin:8px 0 0"><small id="viewerHint">iPhone：长按图片可保存到相册</small></p>
+  <div class="acts">
+    <button id="vShare" class="primary">分享/保存</button>
+    <button id="vDl">下载原图</button>
+    <button data-crop="9:16">裁9:16</button><button data-crop="3:4">裁3:4</button><button data-crop="1:1">裁1:1</button>
+    <button id="vToEdit">加入剪辑</button>
+    <button id="vDel">删除</button>
+    <button id="vClose">关闭</button>
+  </div>
+</div>
+
+<!-- 确认框 -->
+<div class="modal" id="confirmBox" style="background:rgba(0,0,0,.7);align-items:center;justify-content:center">
+  <div class="card" style="width:100%;max-width:400px">
+    <h3 id="confirmTitle">确认</h3><p id="confirmText"></p>
+    <div class="row"><button id="confirmYes" class="primary" style="flex:1">确认</button><button id="confirmNo" style="flex:1">取消</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let toastT; function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600);}
+function confirmBox(title,text){return new Promise(res=>{$("#confirmTitle").textContent=title;$("#confirmText").textContent=text;$("#confirmBox").classList.add("show");$("#confirmYes").onclick=()=>{$("#confirmBox").classList.remove("show");res(true)};$("#confirmNo").onclick=()=>{$("#confirmBox").classList.remove("show");res(false)};});}
+function download(url,name){const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();}
+async function shareFile(blob,name){try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return true;}}catch(e){if(e&&e.name==="AbortError")return true;}return false;}
+
+/* ---------- 数据 ---------- */
+const SCENES={
+ live:{name:"直播间试穿",poses:[
+  {n:"全身试穿",k:"full",tip:"全身入框，脚尖往前伸显腿长，手别挡腰线。"},
+  {n:"手扶腰",k:"waist",tip:"一只手扶腰显腰线，另一只手自然垂下，肩膀打开。"},
+  {n:"侧身版型",k:"side",tip:"侧身45度，展示裙身线条，下巴微收看镜头。"},
+  {n:"转圈展示",k:"spin",tip:"录视频转一圈，裙摆甩开时最出片，机位在腰部高度。"},
+  {n:"面料特写",k:"close",tip:"凑近拍面料和做工，手轻轻摸袖口/裙摆，避开反光。"},
+  {n:"主播讲解",k:"half",tip:"半身入框，脸别进评论区遮挡区，手势指衣服卖点。"}],
+  list:["全身正面","全身侧面","全身背面","半身版型","面料特写","转圈视频"]},
+ street:{name:"街拍",poses:[
+  {n:"走路抓拍",k:"walk",tip:"模特朝镜头走，连拍抓步伐，背景等路人走过去再拍。"},
+  {n:"回眸",k:"lookback",tip:"走两步回头看镜头，头发甩起来，表情放松。"},
+  {n:"靠墙",k:"wall",tip:"肩背轻靠墙，一条腿弯曲，背景招牌太杂就往左挪。"},
+  {n:"拎包走",k:"bag",tip:"拎包自然摆臂，机位稍低显腿长，别拍到垃圾桶。"}],
+  list:["街道全身","走路抓拍","回眸","靠墙半身","橱窗前","细节特写"]},
+ scenery:{name:"风景人像",poses:[
+  {n:"人小景大",k:"small",tip:"人站三分之一处，地平线别歪，天空留白给标题。"},
+  {n:"背影看远方",k:"back",tip:"背对镜头看远方，裙摆和头发等风吹起来再拍。"},
+  {n:"提裙摆",k:"skirt",tip:"双手轻提裙摆转半圈，衣服颜色和背景拉开对比。"},
+  {n:"迎风撩发",k:"hair",tip:"迎风站，手撩头发，闭眼笑或看远方都好看。"}],
+  list:["人小景大全景","背影","提裙摆","迎风半身","日落剪影","环境空镜"]},
+ portrait:{name:"人物写真",poses:[
+  {n:"半身特写",k:"half",tip:"半身入框，眼神光对准镜头，肩颈线放松。"},
+  {n:"侧脸",k:"profile",tip:"侧脸45度，下颌线清晰，背景干净一点。"},
+  {n:"托腮",k:"chin",tip:"手托腮别用力压脸，手指放松，微笑看镜头。"},
+  {n:"窗边光",k:"window",tip:"站窗边侧光，脸一半亮一半柔，别正对强光眯眼。"}],
+  list:["半身特写","侧脸","托腮","窗边光","全身写真","表情连拍"]}
+};
+let scene="live", poseIdx=0, mode="photo", countdown=0;
+let stream=null, facing="environment", mirror=false, torchOn=false, fillOn=false;
+let zoom=1, sampleMode=false, micOn=false, voiceOn=false;
+let album=[], seq=0, selMode=false, selected=new Set(), viewerId=null;
+let checklist=[], refShots=[], refActive=-1, timeline=[], exportBlob=null, exportName="";
+
+/* ---------- 姿势轮廓 ---------- */
+function figure(k){
+ const c='stroke="rgba(255,255,255,.92)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+ const head=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" ${c}/>`;
+ const dress=(x,y,s)=>`<path d="M${x-26*s} ${y} Q${x} ${y-14*s} ${x+26*s} ${y} L${x+52*s} ${y+150*s} Q${x} ${y+168*s} ${x-52*s} ${y+150*s} Z" ${c}/>`;
+ const F={
+  full:head(180,95,34)+dress(180,140,1)+`<path d="M154 155 L112 250 M206 155 L248 250 M158 300 L150 500 L138 545 M202 300 L214 500 L232 545" ${c}/>`,
+  waist:head(180,95,34)+dress(180,140,1)+`<path d="M154 155 L120 215 L168 245 M206 155 L250 255 M158 300 L148 500 L136 545 M202 300 L216 500 L234 545" ${c}/>`,
+  side:head(185,95,34)+`<path d="M168 140 Q205 150 200 230 L228 300 Q180 318 150 300 L158 220 Q150 160 168 140Z" ${c}/><path d="M190 165 L235 240 M165 305 L158 500 L148 545 M195 305 L225 490 L245 540" ${c}/>`,
+  spin:head(180,95,34)+`<path d="M154 140 Q180 126 206 140 L272 300 Q180 345 88 300Z" ${c}/><path d="M154 155 L88 205 M206 155 L272 205 M165 320 L155 500 L143 545 M198 320 L212 500 L230 545" ${c}/>`,
+  close:`<rect x="70" y="150" width="220" height="300" rx="26" ${c}/><path d="M110 400 Q180 320 250 400 M120 220 Q180 270 240 220" ${c}/><circle cx="180" cy="300" r="42" ${c}/>`,
+  half:head(180,150,58)+`<path d="M95 470 Q105 300 180 285 Q255 300 265 470 M120 340 L70 470 M240 340 L295 455" ${c}/>`,
+  walk:head(180,95,34)+dress(180,140,1)+`<path d="M154 155 L105 245 M206 155 L255 230 M162 300 L120 430 L95 530 M200 300 L235 420 L265 520" ${c}/>`,
+  lookback:head(195,95,34)+dress(175,140,1)+`<path d="M150 155 L105 250 M200 155 L240 235 M155 300 L130 500 L118 545 M198 300 L220 495 L240 540" ${c}/><path d="M228 70 Q265 95 235 130" ${c}/>`,
+  wall:head(168,100,34)+dress(172,145,1)+`<path d="M60 60 L60 580" stroke="rgba(255,255,255,.4)" stroke-width="4"/><path d="M146 160 L95 230 M198 160 L245 250 M155 305 L150 500 L138 545 M200 305 L245 420 L235 540" ${c}/>`,
+  bag:head(180,95,34)+dress(180,140,1)+`<path d="M154 155 L110 245 M206 155 L252 240" ${c}/><rect x="228" y="240" width="62" height="52" rx="10" ${c}/><path d="M162 300 L125 500 L112 545 M200 300 L228 495 L248 540" ${c}/>`,
+  small:head(120,330,20)+`<path d="M104 358 Q120 348 136 358 L152 440 Q120 452 88 440Z M108 448 L104 540 M134 448 L140 540" ${c}/><path d="M20 215 L340 215" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-dasharray="8 8"/>`,
+  back:head(180,110,36)+`<path d="M145 95 Q180 60 215 95 L222 190 Q180 215 138 190Z" ${c}/>`+dress(180,205,.95)+`<path d="M155 220 L112 310 M205 220 L248 310 M160 360 L152 525 M202 360 L212 525" ${c}/>`,
+  skirt:head(180,95,34)+`<path d="M154 140 Q180 126 206 140 L262 295 Q180 332 98 295Z" ${c}/><path d="M154 155 L105 275 M206 155 L255 275 M162 312 L154 500 L142 545 M200 312 L210 500 L228 545" ${c}/>`,
+  hair:head(180,120,46)+`<path d="M140 90 Q90 130 105 210 M225 85 Q285 110 270 190" ${c}/><path d="M105 480 Q115 300 180 285 Q245 300 255 480 M150 300 L225 180" ${c}/>`,
+  profile:head(185,150,60)+`<path d="M150 95 Q235 105 232 185 Q230 240 180 245 M120 480 Q130 320 195 300 Q260 320 268 480" ${c}/>`,
+  chin:head(180,145,58)+`<path d="M100 480 Q110 310 180 295 Q250 310 260 480 M125 350 L165 215 M235 350 L205 230" ${c}/>`,
+  window:head(175,145,56)+`<path d="M95 480 Q105 315 175 300 Q245 315 255 480" ${c}/><path d="M285 60 L285 560 M285 60 L340 60 M285 200 L340 200 M285 340 L340 340" stroke="rgba(255,216,120,.75)" stroke-width="4"/>`
+ };
+ return F[k]||F.full;
+}
+function renderPose(){
+ const p=SCENES[scene].poses[poseIdx];
+ $("#poseSvg").innerHTML=figure(p.k);
+ $("#vfTag").textContent=SCENES[scene].name+" · "+p.n;
+ setTip(p.tip,true);
+}
+function setTip(t,force){
+ $("#tipText").textContent=t;
+ if(voiceOn&&(force||setTip._last!==t)){setTip._last=t;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";u.rate=1.05;speechSynthesis.speak(u);}catch(e){}}
+}
+
+/* ---------- 场景/姿势/清单 ---------- */
+function renderScenes(){
+ $("#sceneChips").innerHTML=Object.keys(SCENES).map(k=>`<button data-scene="${k}" class="${k===scene?"on":""}">${SCENES[k].name}</button>`).join("");
+ $$("#sceneChips button").forEach(b=>b.onclick=()=>{scene=b.dataset.scene;poseIdx=0;renderScenes();renderPoses();resetChecklist();});
+}
+function renderPoses(){
+ $("#poseChips").innerHTML=SCENES[scene].poses.map((p,i)=>`<button data-pose="${i}" class="${i===poseIdx?"on":""}">${p.n}</button>`).join("");
+ $$("#poseChips button").forEach(b=>b.onclick=()=>{poseIdx=+b.dataset.pose;renderPoses();renderPose();});
+ renderPose();
+}
+function resetChecklist(){checklist=SCENES[scene].list.map(n=>({n,done:false}));renderChecklist();}
+function renderChecklist(){
+ const done=checklist.filter(c=>c.done).length;
+ $("#checklist").innerHTML=checklist.map((c,i)=>`<button class="checkItem ${c.done?"done":""}" data-i="${i}"><span class="box">${c.done?"✓":""}</span><span>${i+1}. ${c.n}</span></button>`).join("");
+ $$("#checklist .checkItem").forEach(b=>b.onclick=()=>{checklist[+b.dataset.i].done=!checklist[+b.dataset.i].done;renderChecklist();});
+ $("#listProg").style.width=(checklist.length?done/checklist.length*100:0)+"%";
+ $("#listProgText").textContent=done+"/"+checklist.length;
+ $("#checkProg").textContent=done+"/"+checklist.length;
+}
+function autoCheck(){
+ const c=checklist.find(x=>!x.done); if(c){c.done=true;renderChecklist();
+  if(checklist.every(x=>x.done))toast("清单拍齐了，可以换下一款或去剪辑");}
+}
+
+/* ---------- 摄像头 ---------- */
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function inIframe(){try{return window.self!==window.top;}catch(e){return true;}}
+let permState="未知（浏览器不支持查询）";
+async function queryCameraPermission(){
+ const el=$("#permStatus");
+ if(!navigator.permissions||!navigator.permissions.query){
+   permState="未知（此浏览器不支持权限查询，点打开后看弹窗）";
+   if(el)el.textContent="相机权限状态："+permState;
+   return permState;
+ }
+ try{
+  const st=await navigator.permissions.query({name:"camera"});
+  const show=()=>{
+    permState=st.state;
+    if(!el)return;
+    if(st.state==="granted")el.textContent="相机权限状态：已允许（granted）。点下面按钮应能直接打开；若仍失败，看下方诊断。";
+    else if(st.state==="denied")el.innerHTML="相机权限状态：<b>已拒绝（denied）</b>。请到 iPhone「设置 → Safari → 相机」选「允许」（也可查「设置 → 隐私与安全性 → 相机 → Safari」打开），改完<b>刷新本页面</b>再点打开。";
+    else el.textContent="相机权限状态：待询问（prompt）。点下面按钮后，弹窗请选「允许」。";
+  };
+  show();st.onchange=show;
+ }catch(e){
+   permState="未知（查询失败："+(e&&e.name||e)+"）";
+   if(el)el.textContent="相机权限状态："+permState;
+ }
+ return permState;
+}
+function showEnvNote(){
+ const el=$("#envNote");if(!el)return;
+ const notes=[];
+ if(inIframe())notes.push("<b>检测到本页在嵌套框（iframe）里打开。</b>即使你用的是 Safari，外层分享页如果没给嵌套页摄像头权限，点「允许」后仍会被外层拦截——这不是你权限没开。这种情况页面内部无法绕过，需要把本页链接在 Safari 顶层直接打开（不要嵌在其他页面/内置浏览器里）。先点一次打开，下方诊断会确认是不是这个原因，截图发我也能看出来。");
+ if(!window.isSecureContext)notes.push("<b>当前不是安全上下文（isSecureContext=false）。</b>浏览器只允许在 HTTPS（或 localhost）页面开摄像头，请用 https 链接打开。");
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)notes.push("<b>此浏览器没有 mediaDevices.getUserMedia。</b>请用 iPhone Safari 打开，不要用微信等内置浏览器。");
+ if(notes.length){el.innerHTML=notes.join("<br>");el.classList.add("show");}
+}
+function constraintLadder(){
+ const other=facing==="environment"?"user":"environment";
+ return [
+  {label:"1 高清后/前置 ideal 1080x1920",c:{video:{facingMode:{ideal:facing},width:{ideal:1080},height:{ideal:1920}},audio:micOn?{echoCancellation:true}:false}},
+  {label:"2 指定 facingMode="+facing,c:{video:{facingMode:facing},audio:micOn?{echoCancellation:true}:false}},
+  {label:"3 任意摄像头 video:true（无声音）",c:{video:true,audio:false}},
+  {label:"4 另一侧摄像头 facingMode="+other,c:{video:{facingMode:other},audio:false}}
+ ];
+}
+function shouldDegrade(e,attempt){
+ const n=e&&e.name||"";
+ if(["OverconstrainedError","NotFoundError","NotReadableError","TypeError","UnknownError","AbortError"].includes(n))return true;
+ /* 带声音时被拒，可能是麦克风权限问题，降级到无声音再试 */
+ if(micOn&&attempt.c.audio)return true;
+ return false;
+}
+let camOpening=false;
+async function startCamera(){
+ if(camOpening)return;
+ const err=$("#launchErr"),btn=$("#openCam"),status=$("#camStatus"),statusText=$("#camStatusText");
+ err.classList.remove("show");err.innerHTML="";
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+   showCamError({name:"NotSupportedError",message:"navigator.mediaDevices.getUserMedia 不存在"},[]);
+   return;
+ }
+ camOpening=true;
+ const wasInApp=$("#app").classList.contains("show");
+ btn.disabled=true;btn.textContent="正在打开摄像头…";
+ status.classList.add("show");
+ statusText.textContent="正在请求摄像头…弹窗出现时请选「允许」。";
+ const t0=Date.now();
+ const slowTimer=setTimeout(()=>{
+   statusText.textContent="已等 10 秒还没打开：请检查权限弹窗是否被挡住/没点允许；若已允许仍无画面，多半是外层页面拦截，稍等它报错后看下方诊断并截图。";
+ },10000);
+ const attempts=[];let lastErr=null,got=null,gotLabel="";
+ try{
+  stopStream();
+  for(const attempt of constraintLadder()){
+    statusText.textContent="正在打开摄像头（尝试"+attempt.label+"）…弹窗请选「允许」。";
+    try{
+      got=await navigator.mediaDevices.getUserMedia(attempt.c);
+      gotLabel=attempt.label;attempts.push({label:attempt.label,ok:true});
+      break;
+    }catch(e){
+      lastErr=e;attempts.push({label:attempt.label,ok:false,name:e&&e.name||"Error",message:e&&e.message||String(e)});
+      if(!shouldDegrade(e,attempt))break;
+    }
+  }
+  if(!got)throw lastErr||new Error("getUserMedia 未返回视频流");
+  stream=got;
+  const v=$("#cam");
+  v.muted=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("webkit-playsinline","");
+  v.srcObject=stream;
+  sampleMode=false;$("#sampleBg").classList.remove("show");v.style.display="block";
+  const track=stream.getVideoTracks()[0];
+  if(track){
+    const st=track.getSettings?track.getSettings():{};
+    if(st.facingMode)facing=st.facingMode;
+    track.onended=()=>{toast("摄像头画面已中断，点前后摄像头或重新打开");};
+  }
+  $("#camBadge").textContent=(facing==="environment"?"后置摄像头":"前置摄像头")+(micOn&&stream.getAudioTracks().length?" · 带声音":"");
+  enterApp();applyZoom();
+  try{await v.play();}
+  catch(pe){
+    /* iOS 有时需要用户手势才能 play：画面流已拿到，点取景框即可恢复 */
+    toast("摄像头已打开但预览没自动播放，点一下取景框");
+    setTip("预览没自动播放：点一下取景框画面即可。",true);
+  }
+  toast("摄像头已打开，照着轮廓拍");
+ }catch(e){
+  showCamError(e,attempts,wasInApp);
+ }finally{
+  clearTimeout(slowTimer);camOpening=false;
+  btn.disabled=false;btn.textContent="打开摄像头";
+  status.classList.remove("show");
+ }
+}
+function showCamError(e,attempts,wasInApp){
+ const err=$("#launchErr");
+ const name=e&&e.name||"Error",msg=e&&e.message||String(e||"");
+ const iframe=inIframe();
+ let guide="";
+ if(iframe&&(name==="NotAllowedError"||name==="SecurityError")){
+   guide="<b>最可能原因：外层页面拦截。</b>本页被嵌在其他页面（iframe）里，外层没给摄像头权限，所以你在 Safari 里允许了也打不开，页面内部无法绕过。请把本页链接复制到 Safari 地址栏<b>顶层直接打开</b>，不要在微信/Muse 内置浏览器或分享页嵌套里打开；若链接打开后仍是嵌套页，需要链接提供方给外层加上 camera 权限或提供直达链接。把下面诊断截图发我可确认。";
+ }else if(name==="NotAllowedError"||name==="SecurityError"){
+   guide="<b>权限被拒绝。</b>iPhone：设置 → Safari → 相机 → 允许；再查 设置 → 隐私与安全性 → 相机 → Safari 打开。改完<b>刷新页面</b>再点重试。若在微信里打开，先在 Safari 打开。";
+ }else if(name==="NotFoundError"||name==="OverconstrainedError"){
+   guide="<b>没找到符合条件的摄像头。</b>已自动降级尝试任意摄像头仍失败，请换带摄像头的手机，或先用示例模式。";
+ }else if(name==="NotReadableError"||name==="AbortError"){
+   guide="<b>摄像头被占用或启动中断。</b>关掉正在用摄像头的其他 App/页面（相机、微信视频等），等几秒再重试。";
+ }else if(!window.isSecureContext){
+   guide="<b>不是 HTTPS 安全连接。</b>请用 https 链接在 Safari 打开，http 页面浏览器不允许开摄像头。";
+ }else{
+   guide="请确认 Safari 相机权限已允许、没有其他 App 占用摄像头，再点重试。下面是真实报错，截图发我可定位。";
+ }
+ const att=(attempts&&attempts.length)?attempts.map(a=>esc(a.label)+"："+(a.ok?"成功":esc(a.name)+" "+esc(a.message))).join("<br>"):"（未进入 getUserMedia）";
+ err.innerHTML="<b>摄像头没打开（"+esc(name)+"）</b><br>"+guide+
+  '<div class="diag">诊断信息（可截图反馈）<br>'+
+  "error.name: "+esc(name)+"<br>error.message: "+esc(msg)+"<br>"+
+  "isSecureContext: "+window.isSecureContext+"<br>"+
+  "mediaDevices 存在: "+!!navigator.mediaDevices+" / getUserMedia 存在: "+!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)+"<br>"+
+  "inIframe（被嵌套）: "+iframe+"<br>"+
+  "相机权限状态: "+esc(permState)+"<br>"+
+  "协议: "+esc(location.protocol)+"<br>"+
+  "尝试记录:<br>"+att+"<br>"+
+  "userAgent: "+esc(navigator.userAgent)+"</div>"+
+  '<div class="acts"><button id="retryCam" class="primary">重新尝试打开</button>'+
+  (wasInApp?'<button id="backToApp">返回拍摄页</button>':"")+"</div>";
+ err.classList.add("show");
+ /* 失败时把启动页显示出来，保证诊断可见（从拍摄页切换失败时也一样） */
+ $("#launch").style.display="flex";
+ const r=$("#retryCam");if(r)r.onclick=()=>{queryCameraPermission();startCamera();};
+ const b=$("#backToApp");if(b)b.onclick=()=>{$("#launch").style.display="none";};
+ err.scrollIntoView({block:"nearest"});
+}
+/* 切后台回来自动恢复预览播放 */
+function resumePreview(){
+ const v=$("#cam");
+ if(stream&&v&&v.paused){v.play().catch(()=>{});}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)resumePreview();});
+window.addEventListener("pageshow",resumePreview);
+window.addEventListener("focus",resumePreview);
+function stopStream(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
+function enterApp(){$("#launch").style.display="none";$("#app").classList.add("show");}
+$("#openCam").onclick=startCamera;
+$("#vfWrap").addEventListener("click",resumePreview);
+$("#sampleBtn").onclick=()=>{
+ sampleMode=true;enterApp();$("#cam").style.display="none";
+ const bg=$("#sampleBg");bg.classList.add("show");
+ bg.innerHTML=`<svg viewBox="0 0 360 640">${figure("full").replaceAll("rgba(255,255,255,.92)","rgba(60,25,45,.75)")}</svg>`;
+ $("#camBadge").textContent="示例模式（非真相机）";
+ toast("示例模式：可以试场景和姿势，拍照会生成示例图");
+};
+
+/* 工具开关 */
+const tools={grid:true,pose:true,safe:false};
+$$("#toolChips button").forEach(b=>b.onclick=async()=>{
+ const t=b.dataset.tool;
+ if(t==="flip"){facing=facing==="environment"?"user":"environment";mirror=facing==="user";syncMirror();if(!sampleMode)await startCamera();else toast("示例模式没有真摄像头，切换已记录："+(facing==="user"?"前置":"后置"));}
+ else if(t==="mirror"){mirror=!mirror;syncMirror();toast(mirror?"镜像预览开":"镜像预览关");}
+ else if(t==="torch"){await toggleTorch(b);}
+ else if(t==="grid"){tools.grid=!tools.grid;b.classList.toggle("on",tools.grid);$("#gridOv").style.display=tools.grid?"block":"none";}
+ else if(t==="pose"){tools.pose=!tools.pose;b.classList.toggle("on",tools.pose);$("#poseSvg").style.display=tools.pose?"block":"none";}
+ else if(t==="safe"){tools.safe=!tools.safe;b.classList.toggle("on",tools.safe);$("#safeOv").style.display=tools.safe?"block":"none";syncSafe();}
+ else if(t==="level"){await toggleLevel(b);}
+ else if(t==="voice"){voiceOn=!voiceOn;b.classList.toggle("on",voiceOn);if(voiceOn)setTip($("#tipText").textContent,true);else try{speechSynthesis.cancel()}catch(e){} toast(voiceOn?"语音指挥开":"语音指挥关");}
+ else if(t==="mic"){micOn=!micOn;b.classList.toggle("on",micOn);toast(micOn?"录视频会带声音（需麦克风权限）":"录视频静音");if(stream&&!recorder)await startCamera();}
+});
+function syncMirror(){$("#cam").style.transform=(mirror?"scaleX(-1) ":"")+`scale(${zoom})`;
+ $$("#toolChips button").forEach(b=>{if(b.dataset.tool==="mirror")b.classList.toggle("on",mirror);});}
+function syncSafe(){$("#safePrice").textContent=$("#price").value;$("#safeSku").textContent="款号 "+$("#sku").value;}
+$("#price").oninput=syncSafe;$("#sku").oninput=syncSafe;
+async function toggleTorch(b){
+ const track=stream&&stream.getVideoTracks()[0];
+ const caps=track&&track.getCapabilities?track.getCapabilities():{};
+ if(track&&caps.torch){
+   torchOn=!torchOn;
+   try{await track.applyConstraints({advanced:[{torch:torchOn}]});b.classList.toggle("on",torchOn);toast(torchOn?"闪光灯已开":"闪光灯已关");return;}
+   catch(e){}
+ }
+ fillOn=!fillOn;$("#fillLight").style.display=fillOn?"block":"none";b.classList.toggle("on",fillOn);
+ toast(fillOn?"此设备不支持真闪光灯，已开屏幕补光":"屏幕补光关");
+}
+let levelOn=false;
+async function toggleLevel(b){
+ if(levelOn){levelOn=false;$("#level").style.display="none";b.classList.remove("on");return;}
+ try{
+  if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){
+    const r=await DeviceOrientationEvent.requestPermission();
+    if(r!=="granted"){toast("水平仪权限被拒绝，已隐藏");return;}
+  }
+  levelOn=true;b.classList.add("on");$("#level").style.display="block";
+  window.addEventListener("deviceorientation",e=>{
+    if(!levelOn)return;const g=e.gamma==null?0:e.gamma;
+    $("#level").textContent=Math.abs(g)<2?"✓ 水平":"水平仪 "+g.toFixed(0)+"° "+(g>0?"往左倾一点":"往右倾一点");
+    $("#level").style.color=Math.abs(g)<2?"#3ddc84":"#fff";
+  });
+ }catch(e){toast("这台设备不支持水平仪");}
+}
+
+/* 变焦 */
+async function applyZoom(){
+ $("#zoomVal").textContent=zoom.toFixed(1)+"x";$("#zoomRange").value=zoom;
+ $$("[data-zoom]").forEach(b=>b.classList.toggle("on",Math.abs(+b.dataset.zoom-zoom)<.05));
+ syncMirror();
+ const track=stream&&stream.getVideoTracks()[0];
+ const caps=track&&track.getCapabilities?track.getCapabilities():{};
+ if(track&&caps.zoom){
+   try{await track.applyConstraints({advanced:[{zoom:Math.min(caps.zoom.max,Math.max(caps.zoom.min,zoom))}]});$("#cam").style.transform=mirror?"scaleX(-1)":"";return;}catch(e){}
+ }
+}
+$$("[data-zoom]").forEach(b=>b.onclick=()=>{zoom=+b.dataset.zoom;applyZoom();toast(zoom+"x 变焦");});
+$("#zoomRange").oninput=e=>{zoom=+e.target.value;applyZoom();};
+
+/* ---------- 拍照 / 录像 ---------- */
+$$("#modeChips [data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;$$("#modeChips [data-mode]").forEach(x=>x.classList.toggle("on",x===b));$("#shutter").textContent=mode==="photo"?"拍照":"录制";});
+$$("#modeChips [data-count]").forEach(b=>b.onclick=()=>{countdown=+b.dataset.count;$$("#modeChips [data-count]").forEach(x=>x.classList.toggle("on",x===b));toast(countdown?"倒计时 "+countdown+" 秒":"无倒计时");});
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+async function runCountdown(){
+ if(!countdown)return;const el=$("#countNum");el.style.display="flex";
+ for(let i=countdown;i>0;i--){el.textContent=i;if(voiceOn)setTip(i+"",true);await sleep(1000);}
+ el.style.display="none";
+}
+function capturePhoto(){
+ const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ if(sampleMode||!stream){
+   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#f7c8d3");g.addColorStop(.6,"#c97b9b");g.addColorStop(1,"#4a3358");
+   x.fillStyle=g;x.fillRect(0,0,W,H);
+   x.fillStyle="rgba(255,255,255,.9)";x.font="bold 54px sans-serif";x.textAlign="center";
+   x.fillText("示例模式照片",W/2,220);x.font="40px sans-serif";
+   x.fillText(SCENES[scene].name+" · "+SCENES[scene].poses[poseIdx].n,W/2,300);
+   x.fillText("开真摄像头后这里是实拍画面",W/2,370);
+ }else{
+   const v=$("#cam"),vw=v.videoWidth,vh=v.videoHeight;
+   if(!vw){toast("摄像头画面还没准备好，稍等一下");return null;}
+   const target=W/H;let sw=vw,sh=vw/target;if(sh>vh){sh=vh;sw=vh*target;}
+   sw/=zoom;sh/=zoom;const sx=(vw-sw)/2,sy=(vh-sh)/2;
+   if(mirror){x.translate(W,0);x.scale(-1,1);}
+   x.drawImage(v,sx,sy,sw,sh,0,0,W,H);
+ }
+ return new Promise(res=>c.toBlob(b=>res({blob:b,w:W,h:H}),"image/jpeg",0.92));
+}
+async function shoot(burst){
+ await runCountdown();
+ const n=burst?5:1;
+ for(let i=0;i<n;i++){
+   const r=await capturePhoto();if(!r)return;
+   addItem("photo",r.blob,"jpg");
+   if(i<n-1)await sleep(450);
+ }
+ toast(burst?"连拍 5 张完成，去相册挑最好的":"拍好了，已进相册");
+ afterCapture();
+}
+$("#burstBtn").onclick=()=>{if(mode!=="photo"){toast("连拍是拍照功能，先切到拍照");return;}shoot(true);};
+
+let recorder=null,recChunks=[],recStart=0,recTimer=null,recMime="";
+function pickMime(){
+ const list=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"];
+ for(const m of list)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;
+ return "";
+}
+async function startRec(){
+ if(sampleMode||!stream){toast("示例模式不能真录像，先打开摄像头");return;}
+ if(!window.MediaRecorder){toast("这个浏览器不支持录视频，请用 Safari 最新版");return;}
+ if(micOn&&stream.getAudioTracks().length===0){await startCamera();}
+ recMime=pickMime();recChunks=[];
+ try{recorder=new MediaRecorder(stream,recMime?{mimeType:recMime,videoBitsPerSecond:8000000}:undefined);}
+ catch(e){toast("录制启动失败："+e.message);return;}
+ recorder.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data);};
+ recorder.onstop=()=>{
+   const type=recMime||"video/webm",ext=type.includes("mp4")?"mp4":"webm";
+   addItem("video",new Blob(recChunks,{type}),ext);
+   toast("视频录好了（"+ext.toUpperCase()+"），已进相册");afterCapture();
+ };
+ recorder.start(500);recStart=Date.now();
+ $("#recBadge").style.display="block";$("#shutter").classList.add("rec");$("#shutter").textContent="停止";
+ $("#pauseBtn").style.display=recorder.pause?"block":"none";
+ recTimer=setInterval(()=>{const s=Math.floor((Date.now()-recStart)/1000);$("#recBadge").textContent="● "+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");},500);
+}
+function stopRec(){
+ if(recorder&&recorder.state!=="inactive")recorder.stop();
+ recorder=null;clearInterval(recTimer);$("#recBadge").style.display="none";
+ $("#shutter").classList.remove("rec");$("#shutter").textContent="录制";$("#pauseBtn").style.display="none";
+}
+$("#pauseBtn").onclick=()=>{
+ if(!recorder)return;
+ if(recorder.state==="recording"){recorder.pause();$("#pauseBtn").textContent="继续录制";toast("已暂停");}
+ else if(recorder.state==="paused"){recorder.resume();$("#pauseBtn").textContent="暂停录制";toast("继续录制");}
+};
+$("#shutter").onclick=async()=>{
+ if(mode==="photo")await shoot(false);
+ else if(recorder)stopRec();
+ else{await runCountdown();await startRec();}
+};
+function afterCapture(){
+ autoCheck();
+ if(refActive>=0&&refShots[refActive]){refShots[refActive].done=true;renderRefShots();advanceRef();}
+}
+
+/* ---------- 相册 ---------- */
+function addItem(type,blob,ext){
+ const item={id:++seq,type,blob,ext,url:URL.createObjectURL(blob),name:(type==="photo"?"照片":"视频")+seq+"."+ext,
+   label:SCENES[scene].name+"·"+SCENES[scene].poses[poseIdx].n,time:new Date()};
+ album.unshift(item);renderAlbum();
+ if(type==="photo")$("#thumbBtn").innerHTML=`<img src="${item.url}" alt="最近照片">`;
+ return item;
+}
+function renderAlbum(){
+ $("#albumCount").textContent=album.length?"（"+album.length+" 个）":"";
+ $("#albumEmpty").style.display=album.length?"none":"block";
+ $("#albumGrid").innerHTML=album.map(it=>`
+  <button class="alb ${selected.has(it.id)?"sel":""}" data-id="${it.id}">
+   ${it.type==="photo"?`<img src="${it.url}" alt="${it.label}">`:`<video src="${it.url}" muted playsinline preload="metadata"></video>`}
+   <span class="tag">${it.type==="photo"?"照片":"视频"} · ${it.label}</span><span class="selMark">✓</span>
+  </button>`).join("");
+ $$("#albumGrid .alb").forEach(b=>b.onclick=()=>{
+   const id=+b.dataset.id;
+   if(selMode){selected.has(id)?selected.delete(id):selected.add(id);renderAlbum();}
+   else openViewer(id);
+ });
+ const photos=album.filter(a=>a.type==="photo");
+ $("#coverPick").innerHTML=photos.length?photos.map(p=>`<option value="${p.id}">${p.name} · ${p.label}</option>`).join(""):`<option value="">先拍一张照片</option>`;
+}
+$("#selModeBtn").onclick=e=>{selMode=!selMode;e.target.classList.toggle("on",selMode);if(!selMode){selected.clear();renderAlbum();}toast(selMode?"点素材进行多选":"退出多选");};
+$("#selAllBtn").onclick=()=>{selMode=true;$("#selModeBtn").classList.add("on");album.forEach(a=>selected.add(a.id));renderAlbum();toast("已全选 "+album.length+" 个");};
+$("#batchDlBtn").onclick=async()=>{
+ const items=album.filter(a=>selected.has(a.id));
+ if(!items.length){toast("先多选要下载的素材");return;}
+ toast("逐个下载 "+items.length+" 个，iOS 可能要逐个确认");
+ for(const it of items){download(it.url,it.name);await sleep(700);}
+};
+$("#batchDelBtn").onclick=async()=>{
+ if(!selected.size){toast("先选择要删除的素材");return;}
+ if(!await confirmBox("删除所选","确定删除选中的 "+selected.size+" 个素材吗？没保存的就找不回了。"))return;
+ album=album.filter(a=>{if(selected.has(a.id)){URL.revokeObjectURL(a.url);return false;}return true;});
+ selected.clear();renderAlbum();toast("已删除");
+};
+$("#clearBtn").onclick=async()=>{
+ if(!album.length){toast("相册已经是空的");return;}
+ if(!await confirmBox("清空相册","确定清空本次全部 "+album.length+" 个素材吗？"))return;
+ album.forEach(a=>URL.revokeObjectURL(a.url));album=[];selected.clear();timeline=[];renderAlbum();renderTimeline();toast("已清空");
+};
+$("#thumbBtn").onclick=()=>switchView("viewAlbum");
+$("#checklistBtn").onclick=()=>switchView("viewAlbum");
+$("#nextSkuBtn").onclick=()=>{resetChecklist();const s=$("#sku");s.value=s.value.replace(/\d+$/,m=>String(+m+1).padStart(m.length,"0"));syncSafe();toast("已换下一款："+s.value+"，清单重置");};
+
+/* 大图 */
+function openViewer(id){
+ viewerId=id;const it=album.find(a=>a.id===id);if(!it)return;
+ $("#viewerMedia").innerHTML=it.type==="photo"?`<img src="${it.url}" alt="${it.label}">`:`<video src="${it.url}" controls playsinline autoplay></video>`;
+ $("#viewerHint").textContent=it.type==="photo"?"iPhone：长按图片可保存到相册":"视频：点分享/保存存到相册或文件";
+ $$("#viewer [data-crop]").forEach(b=>b.style.display=it.type==="photo"?"block":"none");
+ $("#viewer").classList.add("show");
+}
+$("#vClose").onclick=()=>{$("#viewer").classList.remove("show");$("#viewerMedia").innerHTML="";};
+$("#vDl").onclick=()=>{const it=album.find(a=>a.id===viewerId);if(it)download(it.url,it.name);};
+$("#vShare").onclick=async()=>{const it=album.find(a=>a.id===viewerId);if(!it)return;
+ if(!await shareFile(it.blob,it.name)){download(it.url,it.name);toast("此浏览器不支持文件分享，已触发下载");}};
+$("#vDel").onclick=async()=>{const it=album.find(a=>a.id===viewerId);if(!it)return;
+ if(!await confirmBox("删除","确定删除这个素材吗？"))return;
+ URL.revokeObjectURL(it.url);album=album.filter(a=>a.id!==viewerId);renderAlbum();$("#vClose").click();toast("已删除");};
+$("#vToEdit").onclick=()=>{addToTimeline(viewerId);$("#vClose").click();switchView("viewEdit");};
+$$("#viewer [data-crop]").forEach(b=>b.onclick=async()=>{
+ const it=album.find(a=>a.id===viewerId);if(!it||it.type!=="photo")return;
+ const [rw,rh]=b.dataset.crop.split(":").map(Number);
+ const img=new Image();img.src=it.url;await img.decode();
+ const W=rw*360,H=rh*360,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const s=Math.max(W/img.width,H/img.height),dw=img.width*s,dh=img.height*s;
+ x.drawImage(img,(W-dw)/2,(H-dh)/2,dw,dh);
+ c.toBlob(bl=>{download(URL.createObjectURL(bl),it.name.replace(/\.\w+$/,"")+"_"+b.dataset.crop.replace(":","x")+".jpg");toast("已下载 "+b.dataset.crop+" 尺寸");},"image/jpeg",0.92);
+});
+
+/* ---------- 实时检测 ---------- */
+const sampleC=document.createElement("canvas");sampleC.width=48;sampleC.height=48;
+let prevPix=null,lastTipAt=0;
+setInterval(()=>{
+ if(sampleMode||!stream||!$("#viewShoot").classList.contains("active"))return;
+ const v=$("#cam");if(!v.videoWidth)return;
+ const x=sampleC.getContext("2d",{willReadFrequently:true});
+ x.drawImage(v,0,0,48,48);
+ let d;try{d=x.getImageData(0,0,48,48).data;}catch(e){return;}
+ let sum=0,diff=0,sharp=0,n=48*48;
+ for(let i=0;i<d.length;i+=4){
+   const l=(d[i]+d[i+1]+d[i+2])/3;sum+=l;
+   if(prevPix)diff+=Math.abs(l-prevPix[i/4]);
+   if(i+4<d.length)sharp+=Math.abs(l-(d[i+4]+d[i+5]+d[i+6])/3);
+ }
+ const bright=sum/n,move=prevPix?diff/n:0,sharpAvg=sharp/n;
+ prevPix=new Float32Array(n);for(let i=0;i<n;i++)prevPix[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;
+ const now=Date.now();if(now-lastTipAt<3500)return;
+ let tip=null;
+ if(bright<55)tip="画面太暗：面向窗户或开补光灯，脸别背光。";
+ else if(bright>215)tip="过曝了：避开强光直射，衣服颜色会失真。";
+ else if(move>26)tip="画面在晃：手稳一点，或靠墙/用支架再拍。";
+ else if(sharpAvg<2.2)tip="画面偏糊：擦一下镜头，站定再按快门。";
+ if(tip){lastTipAt=now;setTip(tip);}
+},900);
+
+/* ---------- 参考视频还原 ---------- */
+let refFileObj=null;
+$("#refFile").onchange=e=>{
+ const f=e.target.files[0];if(!f)return;refFileObj=f;
+ const v=$("#refVideo");v.src=URL.createObjectURL(f);v.style.display="block";
+ $("#analyzeBtn").style.display="block";
+ $("#refStatus").textContent="已选："+f.name+"，点下面拆解。";
+};
+function frameAt(v,t,w){
+ return new Promise(res=>{
+  const on=()=>{v.removeEventListener("seeked",on);
+    const c=document.createElement("canvas");c.width=w;c.height=Math.round(w*v.videoHeight/v.videoWidth)||w;
+    c.getContext("2d").drawImage(v,0,0,c.width,c.height);res(c);};
+  v.addEventListener("seeked",on);v.currentTime=Math.min(t,Math.max(0,v.duration-0.05));
+ });
+}
+function pixDiff(a,b){
+ const x=a.getContext("2d",{willReadFrequently:true}).getImageData(0,0,a.width,a.height).data;
+ const y=b.getContext("2d",{willReadFrequently:true}).getImageData(0,0,b.width,b.height).data;
+ let s=0;for(let i=0;i<x.length;i+=16)s+=Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2]);
+ return s/(x.length/16)/3;
+}
+$("#analyzeBtn").onclick=async()=>{
+ const v=$("#refVideo");
+ if(!v.videoWidth){toast("视频还没加载好，稍等再点");return;}
+ $("#analyzeBtn").disabled=true;$("#refStatus").textContent="正在本机拆解：抽帧、找镜头切换点…";
+ try{
+  const dur=v.duration,step=Math.max(0.4,dur/40),samples=[];
+  for(let t=0.1;t<dur;t+=step){samples.push({t,c:await frameAt(v,t,72)});}
+  const cuts=[0];
+  for(let i=1;i<samples.length;i++){
+    if(pixDiff(samples[i-1].c,samples[i].c)>42)cuts.push(samples[i].t);
+  }
+  const bounds=[...cuts,dur];
+  refShots=[];
+  for(let i=0;i<bounds.length-1;i++){
+    const start=bounds[i],end=bounds[i+1],mid=(start+end)/2;
+    const fc=await frameAt(v,mid,270);
+    const len=end-start;
+    refShots.push({start,end,len,frame:fc.toDataURL("image/jpeg",0.8),done:false,
+      scale:len<1.6?"特写/细节（估计）":len<3.5?"半身（估计）":"全身（估计）",
+      sceneGuess:scene,poseGuess:0});
+  }
+  const avg=dur/refShots.length;
+  const pace=avg<2?"快节奏卡点型":avg<3.5?"中等节奏":"慢节奏氛围型";
+  $("#refReport").style.display="block";
+  $("#refReport").innerHTML=`<h3>剪辑风格报告</h3>
+   <p>时长 <b>${dur.toFixed(1)} 秒</b> · 分辨率 <b>${v.videoWidth}×${v.videoHeight}</b> · 画幅 <b>${(v.videoWidth/v.videoHeight).toFixed(2)}</b><br>
+   检测到 <b>${refShots.length} 个镜头</b>，平均每镜 <b>${avg.toFixed(1)} 秒</b>，属于<b>${pace}</b>。<br>
+   镜头顺序：${refShots.map((s,i)=>"镜"+(i+1)+" "+s.len.toFixed(1)+"s").join(" → ")}</p>
+   <p><small>镜头切换点由帧间差异估算，景别是按镜长粗略估计，不准的在下面每镜里改。照清单逐镜拍，拍完自动打勾进下一镜。</small></p>`;
+  renderRefShots();
+  $("#refStatus").textContent="拆解完成，共 "+refShots.length+" 镜。点任意一镜的「去拍这一镜」开始还原。";
+ }catch(e){$("#refStatus").textContent="拆解失败："+e.message+"。换一个 MP4 视频再试。";}
+ $("#analyzeBtn").disabled=false;
+};
+function renderRefShots(){
+ $("#refShots").innerHTML=refShots.map((s,i)=>`
+  <div class="shot">
+   <img src="${s.frame}" alt="镜${i+1}参考帧">
+   <div class="grow">
+    <b>镜${i+1}</b> · ${s.len.toFixed(1)}秒 · ${s.start.toFixed(1)}s–${s.end.toFixed(1)}s ${s.done?"· <span style='color:var(--green)'>已拍 ✓</span>":""}
+    <select data-ref-scene="${i}">${Object.keys(SCENES).map(k=>`<option value="${k}" ${k===s.sceneGuess?"selected":""}>场景：${SCENES[k].name}</option>`).join("")}</select>
+    <select data-ref-pose="${i}">${SCENES[s.sceneGuess].poses.map((p,j)=>`<option value="${j}" ${j===s.poseGuess?"selected":""}>姿势：${p.n}</option>`).join("")}</select>
+    <select data-ref-scale="${i}">${["全身","半身","特写/细节","远景人小景大"].map(o=>`<option ${s.scale.startsWith(o)?"selected":""}>${o}</option>`).join("")}</select>
+    <button class="primary" data-go="${i}" style="width:100%;margin-top:8px">去拍这一镜</button>
+   </div>
+  </div>`).join("");
+ $$("[data-ref-scene]").forEach(sel=>sel.onchange=()=>{const i=+sel.dataset.refScene;refShots[i].sceneGuess=sel.value;refShots[i].poseGuess=0;renderRefShots();});
+ $$("[data-ref-pose]").forEach(sel=>sel.onchange=()=>{refShots[+sel.dataset.refPose].poseGuess=+sel.value;});
+ $$("[data-ref-scale]").forEach(sel=>sel.onchange=()=>{refShots[+sel.dataset.refScale].scale=sel.value;});
+ $$("[data-go]").forEach(b=>b.onclick=()=>goShootRef(+b.dataset.go));
+}
+function goShootRef(i){
+ const s=refShots[i];if(!s)return;refActive=i;
+ scene=s.sceneGuess;poseIdx=s.poseGuess;renderScenes();renderPoses();
+ const ov=$("#refOverlay");ov.src=s.frame;ov.style.display="block";ov.style.opacity=$("#refOpacity").value;
+ $("#refBar").style.display="block";
+ $("#refBarText").textContent=`还原镜${i+1}/${refShots.length} · ${s.scale} · 约${s.len.toFixed(1)}秒`;
+ switchView("viewShoot");
+ setTip("照参考帧摆："+SCENES[scene].poses[poseIdx].tip,true);
+}
+function advanceRef(){
+ const next=refShots.findIndex(s=>!s.done);
+ if(next===-1){$("#refBar").style.display="none";$("#refOverlay").style.display="none";refActive=-1;toast("全部镜头拍齐了，去剪辑页一键生成");switchView("viewEdit");}
+ else goShootRef(next);
+}
+$("#refDoneBtn").onclick=()=>{if(refActive>=0){refShots[refActive].done=true;renderRefShots();advanceRef();}};
+$("#refExitBtn").onclick=()=>{refActive=-1;$("#refBar").style.display="none";$("#refOverlay").style.display="none";toast("已退出还原");};
+$("#refOpacity").oninput=e=>{$("#refOverlay").style.opacity=e.target.value;};
+
+/* ---------- 剪辑 ---------- */
+function addToTimeline(id){
+ const it=album.find(a=>a.id===id);if(!it)return;
+ timeline.push({id:it.id,dur:it.type==="photo"?2.5:3,text:it.label});
+ renderTimeline();toast("已加入时间线（"+timeline.length+" 段）");
+}
+$("#addAllBtn").onclick=()=>{
+ if(!album.length){toast("相册是空的，先去拍几张");return;}
+ [...album].reverse().forEach(a=>{if(!timeline.some(t=>t.id===a.id))timeline.push({id:a.id,dur:a.type==="photo"?2.5:3,text:a.label});});
+ renderTimeline();toast("已加入 "+timeline.length+" 段");
+};
+function renderTimeline(){
+ const el=$("#timeline");
+ if(!timeline.length){el.innerHTML=`<div class="card"><p>时间线是空的。点上面「把相册全部素材加进时间线」，或在相册大图里点「加入剪辑」。</p></div>`;return;}
+ el.innerHTML=timeline.map((t,i)=>{
+  const it=album.find(a=>a.id===t.id);if(!it)return"";
+  return `<div class="tlItem"><div class="head">
+   ${it.type==="photo"?`<img src="${it.url}" alt="">`:`<video src="${it.url}" muted playsinline preload="metadata"></video>`}
+   <div style="flex:1;min-width:0"><b>第${i+1}段</b> · ${it.type==="photo"?"照片":"视频"}<br><small>${it.label}</small></div>
+   <button data-tl="up" data-i="${i}">←</button><button data-tl="down" data-i="${i}">→</button><button data-tl="del" data-i="${i}">删除</button>
+  </div>
+  <div class="grid3" style="margin-top:10px">
+   <label class="f">时长(秒)<input type="number" min="1" max="8" step="0.5" value="${t.dur}" data-tl-dur="${i}"></label>
+   <label class="f" style="grid-column:span 2">本段字幕<input value="${t.text.replace(/"/g,"&quot;")}" data-tl-text="${i}"></label>
+  </div></div>`;}).join("");
+ $$("[data-tl]").forEach(b=>b.onclick=()=>{
+   const i=+b.dataset.i;
+   if(b.dataset.tl==="del")timeline.splice(i,1);
+   if(b.dataset.tl==="up"&&i>0)[timeline[i-1],timeline[i]]=[timeline[i],timeline[i-1]];
+   if(b.dataset.tl==="down"&&i<timeline.length-1)[timeline[i+1],timeline[i]]=[timeline[i],timeline[i+1]];
+   renderTimeline();
+ });
+ $$("[data-tl-dur]").forEach(inp=>inp.onchange=()=>{timeline[+inp.dataset.tlDur].dur=Math.min(8,Math.max(1,+inp.value||2.5));});
+ $$("[data-tl-text]").forEach(inp=>inp.oninput=()=>{timeline[+inp.dataset.tlText].text=inp.value;});
+}
+function drawCoverFit(x,src,sw,sh,W,H,dx){
+ const s=Math.max(W/sw,H/sh),dw=sw*s,dh=sh*s;
+ x.drawImage(src,(W-dw)/2+(dx||0),(H-dh)/2,dw,dh);
+}
+function drawTexts(x,W,H,segText){
+ x.textAlign="center";
+ x.font="900 64px sans-serif";x.lineWidth=10;x.strokeStyle="rgba(0,0,0,.55)";x.fillStyle="#fff";
+ const title=$("#editTitle").value;if(title){x.strokeText(title,W/2,150);x.fillText(title,W/2,150);}
+ if(segText){x.font="700 46px sans-serif";x.strokeText(segText,W/2,H-190);x.fillText(segText,W/2,H-190);}
+ const price=$("#editPrice").value;
+ if(price){x.fillStyle="#ff4d6d";const w=250;x.beginPath();x.roundRect(W-w-36,H-330,w,92,46);x.fill();
+  x.fillStyle="#fff";x.font="900 52px sans-serif";x.fillText(price,W-w/2-36,H-268);}
+ const sku=$("#sku").value+" · "+$("#size").value;
+ x.font="600 36px sans-serif";x.fillStyle="rgba(255,255,255,.92)";x.fillText(sku,W/2,H-110);
+}
+$("#exportBtn").onclick=async()=>{
+ if(!timeline.length){toast("时间线是空的，先加素材");return;}
+ if(!window.MediaRecorder){$("#exportStatus").textContent="这个浏览器不支持导出视频，请用 Safari 最新版。照片封面功能仍可用。";return;}
+ const W=720,H=1280,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const mime=pickMime();
+ let rec;try{rec=new MediaRecorder(c.captureStream(30),mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);}
+ catch(e){$("#exportStatus").textContent="导出启动失败："+e.message;return;}
+ const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+ const total=timeline.reduce((s,t)=>s+t.dur,0);let elapsed=0;
+ $("#exportBtn").disabled=true;$("#exportStatus").textContent="正在生成…别切走页面";
+ rec.start(400);
+ const trans=$("#editTrans").value;
+ for(let idx=0;idx<timeline.length;idx++){
+   const t=timeline[idx],it=album.find(a=>a.id===t.id);if(!it)continue;
+   let src,sw,sh,vid=null;
+   if(it.type==="photo"){src=new Image();src.src=it.url;await src.decode();sw=src.width;sh=src.height;}
+   else{vid=document.createElement("video");vid.src=it.url;vid.muted=true;vid.playsInline=true;
+     await new Promise(r=>{vid.onloadedmetadata=r;vid.onerror=r;});sw=vid.videoWidth||720;sh=vid.videoHeight||1280;
+     try{await vid.play();}catch(e){}}
+   const t0=performance.now();
+   await new Promise(done=>{
+     const frame=()=>{
+       const p=(performance.now()-t0)/1000;
+       x.fillStyle="#000";x.fillRect(0,0,W,H);
+       let dx=0,alpha=1;
+       if(trans==="fade")alpha=Math.min(1,p/0.35,(t.dur-p)/0.35+0.001);
+       if(trans==="slide"&&p<0.4)dx=(1-p/0.4)*W;
+       x.globalAlpha=Math.max(0,Math.min(1,alpha));
+       try{drawCoverFit(x,vid||src,sw,sh,W,H,dx);}catch(e){}
+       x.globalAlpha=1;drawTexts(x,W,H,t.text);
+       $("#exportProg").style.width=Math.min(100,(elapsed+Math.min(p,t.dur))/total*100)+"%";
+       if(p<t.dur)requestAnimationFrame(frame);else done();
+     };frame();
+   });
+   if(vid)vid.pause();
+   elapsed+=t.dur;
+ }
+ rec.stop();
+ await new Promise(r=>rec.onstop=r);
+ const type=mime||"video/webm",ext=type.includes("mp4")?"mp4":"webm";
+ exportBlob=new Blob(chunks,{type});exportName="女装成片_"+$("#sku").value+"."+ext;
+ const url=URL.createObjectURL(exportBlob);
+ const pv=$("#exportPreview");pv.src=url;pv.style.display="block";
+ $("#exportDl").style.display="block";$("#exportShare").style.display="block";
+ $("#exportProg").style.width="100%";
+ $("#exportStatus").innerHTML="生成完成："+total.toFixed(1)+" 秒 · "+ext.toUpperCase()+" 格式 · "+(exportBlob.size/1048576).toFixed(1)+"MB。点下载或分享保存。";
+ $("#exportBtn").disabled=false;toast("成片生成完成");
+};
+$("#exportDl").onclick=()=>{if(exportBlob)download(URL.createObjectURL(exportBlob),exportName);};
+$("#exportShare").onclick=async()=>{if(exportBlob&&!await shareFile(exportBlob,exportName)){download(URL.createObjectURL(exportBlob),exportName);toast("不支持文件分享，已触发下载");}};
+
+/* 封面 */
+$("#coverBtn").onclick=async()=>{
+ const id=+$("#coverPick").value,it=album.find(a=>a.id===id);
+ if(!it){toast("先拍一张照片再做封面");return;}
+ const W=900,H=1200,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const img=new Image();img.src=it.url;await img.decode();
+ drawCoverFit(x,img,img.width,img.height,W,H,0);
+ const g=x.createLinearGradient(0,H-430,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.72)");
+ x.fillStyle=g;x.fillRect(0,H-430,W,430);
+ x.textAlign="center";x.fillStyle="#fff";x.font="900 76px sans-serif";
+ const title=$("#coverTitle").value||"新款上身实拍";
+ x.fillText(title,W/2,H-190,W-80);
+ x.font="800 54px sans-serif";x.fillStyle="#ffd166";
+ x.fillText($("#price").value+" · 款号"+$("#sku").value,W/2,H-100);
+ c.toBlob(b=>{
+   const url=URL.createObjectURL(b);
+   const pv=$("#coverPreview");pv.src=url;pv.style.display="block";
+   download(url,"封面_"+$("#sku").value+"_3x4.jpg");toast("封面已生成并下载，长按预览图也可保存");
+ },"image/jpeg",0.92);
+};
+
+/* ---------- 导航 ---------- */
+function switchView(id){
+ $$(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+ $$(".bottomNav button").forEach(b=>b.classList.toggle("on",b.dataset.view===id));
+}
+$$(".bottomNav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+
+/* 初始化 */
+renderScenes();renderPoses();resetChecklist();renderAlbum();renderTimeline();
+$("#gridOv").style.display="block";syncSafe();
+showEnvNote();queryCameraPermission();
+</script>
+</body>
+</html>
